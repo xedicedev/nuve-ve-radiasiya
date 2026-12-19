@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Nüvə və radiasiya</title>
-<meta name="claude:search" content="Azərbaycan dilində interaktiv təhsil saytı: nüvə reaktoru simulyatoru, radiasiya növləri, qəza mərhələləri, doza şkalası və təcili hal qaydaları. Gücü artırıb soyutmanı söndürəndə reaktor partlayır, həyəcan səsi və SOS siqnalı verilir. Tünd alətlər paneli, Geiger sayğacı, sarı-qara təhlükə rəngləri. Nüvə təhlükəsizliyi, Çernobıl və Fukusima izahı.">
+<meta name="claude:search" content="Azərbaycan dilində interaktiv təhsil saytı: nüvə reaktoru simulyatoru, radiasiya növləri, qəza mərhələləri, doza şkalası və təcili hal qaydaları. Gücü artırıb soyutmanı söndürəndə reaktor partlayır, həyəcan səsi və SOS siqnalı verilir. Tünd alətlər paneli, Geiger sayğacı, sarı-qara təhlükə rəngləri. Qərar ssenariləri: binaya girsən nə olar, girməsən nə olar. Nüvə təhlükəsizliyi, Çernobıl və Fukusima izahı.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -231,6 +231,34 @@ td:first-child{font-family:var(--f-mono);font-weight:600;white-space:nowrap}
 .myths dt{font-weight:600;padding-top:16px;border-top:1px solid var(--line)}
 .myths dt span{font:600 .74rem var(--f-mono);color:var(--crit);letter-spacing:.05em;margin-right:8px}
 .myths dd{margin:4px 0 16px}
+/* ssenarilər */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{font:inherit;font-weight:600;font-size:.9rem;padding:9px 14px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--fg);cursor:pointer;text-align:left}
+.tab:hover{border-color:var(--fg)}
+.tab[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.scn{border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden}
+.scn-head{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);font:500 .8rem var(--f-mono);color:var(--muted);letter-spacing:.03em}
+.scn-body{padding:20px 18px 22px}
+.scn-body .scene{margin:0 0 16px;max-width:66ch;font-size:1.04rem;outline:none}
+.choices{display:grid;gap:10px;max-width:720px}
+.choice{font:inherit;text-align:left;padding:13px 15px;border:1px solid var(--fg);border-radius:4px;background:transparent;color:var(--fg);cursor:pointer;line-height:1.4}
+.choice:hover{background:var(--fg);color:var(--bg)}
+.meter{margin:0 0 18px;max-width:420px}
+.meter .mv{font-family:var(--f-mono);font-size:1.5rem;font-weight:500;margin-left:8px;font-variant-numeric:tabular-nums}
+.meter .tr{height:10px;border-radius:2px;background:var(--line);overflow:hidden;margin:6px 0}
+.meter .tr i{display:block;height:100%}
+.endcard{border-left:6px solid var(--ok);padding:2px 0 2px 16px;max-width:68ch}
+.endcard.warn{border-left-color:var(--warn)}
+.endcard.bad{border-left-color:var(--crit)}
+.endcard h3{outline:none;margin:0 0 6px}
+.endcard p{margin:0}
+.endtag{display:inline-block;font:600 .74rem var(--f-mono);letter-spacing:.06em;padding:3px 9px;border-radius:3px;background:var(--ok);color:var(--on-ok);margin-bottom:8px}
+.endcard.warn .endtag{background:var(--warn);color:var(--on-warn)}
+.endcard.bad .endtag{background:var(--crit);color:var(--on-crit)}
+.lesson{margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:4px;font-size:.94rem}
+.kit{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 24px}
+.kit label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.kit input{margin-top:5px;accent-color:var(--ok);flex:none}
 footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted);max-width:80ch}
 </style>
 
@@ -249,13 +277,14 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
     <a href="#netice">Nəticələr</a>
     <a href="#doza">Doza</a>
     <a href="#qoruma">Qoruma</a>
+    <a href="#ssenari">Qərar ver</a>
     <a href="#hereket">Təcili hal</a>
   </nav>
 </div>
 
 <section class="hero">
   <h1>Reaktor nə vaxt təhlükəyə çevrilir?</h1>
-  <p>Gücü artır, soyutmanı söndür və qəzanın necə inkişaf etdiyini canlı izlə. Temperatur həddi keçəndə həyəcan səsi gələcək, partlayışdan sonra isə SOS siqnalı və təcili hal addımları görünəcək. Altda radiasiyanın nə olduğu və təhlükə zamanı necə davranmaq lazım olduğu izah olunur.</p>
+  <p>Gücü artır, soyutmanı söndür və qəzanın necə inkişaf etdiyini canlı izlə. Temperatur həddi keçəndə həyəcan səsi gələcək, partlayışdan sonra isə SOS siqnalı və təcili hal addımları görünəcək. Altda radiasiyanın nə olduğu izah olunur, "Sən olsan nə edərdin?" bölməsində isə özün qərar verib nəticəni görürsən: binaya girsən nə olar, girməsən nə olar.</p>
 </section>
 
 <section class="sim" id="simulyator" data-stage="ok" aria-label="Reaktor simulyatoru">
@@ -493,6 +522,22 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
   </div>
 </section>
 
+<!-- SSENARİLƏR -->
+<section class="sec" id="ssenari">
+  <header>
+    <h2>Sən olsan nə edərdin?</h2>
+    <p>Vəziyyəti seç, qərar ver və nəticəni gör. Pis nəticə aldınsa, geri qayıt və başqa yolu yoxla.</p>
+  </header>
+  <div class="body">
+    <div class="tabs" role="group" aria-label="Ssenarilər" id="stabs"></div>
+    <div class="scn">
+      <div class="scn-head"><span id="srole"></span><span id="sstep"></span></div>
+      <div class="scn-body" id="sbody" aria-live="polite"></div>
+    </div>
+    <p class="small" style="margin-top:12px">Ssenarilər öyrədicidir, doza rəqəmləri nümunədir. Real təhlükədə yalnız təlim keçmiş mütəxəssislər ölçü cihazları ilə içəri girməlidir.</p>
+  </div>
+</section>
+
 <!-- TƏCİLİ HAL -->
 <section class="sec" id="hereket">
   <header>
@@ -529,7 +574,25 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
       </div>
     </div>
 
-    <h3 style="margin-top:20px">Yanlış təsəvvürlər</h3>
+    <h3 style="margin-top:20px">Evdə hara sığınmalı?</h3>
+    <p>Binanın mərkəzinə yaxın, pəncərəsiz, qalın divarlı otağı seç. Aşağı mərtəbələr və zirzəmi dam və çöl divarlardan uzaq olduğu üçün daha yaxşı qoruyur. Pəncərə və qapı çatlarını yapışqan lentlə bağlamaq tozun içəri girməsini azaldır.</p>
+
+    <h3 style="margin-top:20px">Təcili çanta <span class="small" id="kitcount">0/10</span></h3>
+    <p class="small" style="margin:0">Əvvəlcədən hazırla. Yoxla və işarələ.</p>
+    <ul class="kit" id="kit">
+      <li><label><input type="checkbox"> Batareyalı radio</label></li>
+      <li><label><input type="checkbox"> Fənər və ehtiyat batareya</label></li>
+      <li><label><input type="checkbox"> İçməli su (adam başına gündə təxminən 3 litr, 3 gün)</label></li>
+      <li><label><input type="checkbox"> Uzun saxlanan qida (3 günlük)</label></li>
+      <li><label><input type="checkbox"> Sənədlərin surətləri və nağd pul</label></li>
+      <li><label><input type="checkbox"> Şəxsi dərmanlar</label></li>
+      <li><label><input type="checkbox"> Birinci yardım dəsti</label></li>
+      <li><label><input type="checkbox"> Plastik torbalar və yapışqan lent</label></li>
+      <li><label><input type="checkbox"> Təmiz əlavə paltar və ayaqqabı</label></li>
+      <li><label><input type="checkbox"> Doldurulmuş telefon və power bank</label></li>
+    </ul>
+
+    <h3 style="margin-top:28px">Yanlış təsəvvürlər</h3>
     <dl class="myths">
       <dt><span>YANLIŞ</span>Nüvə stansiyası atom bombası kimi partlayır.</dt>
       <dd>Reaktordakı yanacaq bomba üçün lazım olan şəkildə deyil. Real qəzalardakı partlayışlar buxar və hidrogen təzyiqindən yaranıb, amma bu da ağır nəticələr verir.</dd>
@@ -603,6 +666,103 @@ var $ = function(id){ return document.getElementById(id); };
   }
   [dist,tmn,sh].forEach(function(el){ el.addEventListener('input', calc); el.addEventListener('change', calc); });
   calc();
+})();
+
+/* ---------- təcili çanta sayğacı ---------- */
+(function(){
+  var boxes=document.querySelectorAll('#kit input'), cnt=$('kitcount');
+  function upd(){ var n=0; for(var i=0;i<boxes.length;i++){ if(boxes[i].checked) n++; } cnt.textContent=n+'/'+boxes.length; }
+  for(var i=0;i<boxes.length;i++) boxes[i].addEventListener('change',upd);
+  upd();
+})();
+
+/* ---------- ssenarilər ---------- */
+(function(){
+  var SCN=[
+  { tab:'Siren səslənir', role:'Rol: stansiyadan 12 km kənarda yaşayan ailə', start:'a1', meter:false, nodes:{
+    a1:{ text:'Gecə saat 3-dür. Siren səslənir, radio bildirir: stansiyada qəza olub, əhali evdə qalmalı və pəncərələri bağlamalıdır. Uşaq yatır. Küçədə qonşuların bir hissəsi maşına minib qaçır. Nə edirsən?',
+      ch:[['Qonşular kimi dərhal maşınla qaçıram','a2'],['Evdə qalıram, qapı və pəncərələri bağlayıram, radioya qulaq asıram','a3'],['Nə baş verdiyini görmək üçün çölə çıxıram','a4']] },
+    a2:{ text:'Yollar bir neçə dəqiqəyə tıxanır. Rəsmi təxliyə əmri verilməyib, hamı eyni anda çıxıb. Maşın şüadan çox az qoruyur, sən isə açıq yolda saatlarla qalacaqsan. Nə edirsən?',
+      ch:[['Tıxacda davam edirəm','e_a2'],['Geri dönüb evə qayıdıram','a3']] },
+    a3:{ text:'Evdəsən, qapı və pəncərələr bağlıdır, havalandırma söndürülüb. Radio yod tabletləri barədə göstəriş veriləcəyini bildirir. Dolabda yod tabletləri var. Nə edirsən?',
+      ch:[['Uşağa dərhal tablet verirəm','e_a3'],['Rəsmi göstərişi gözləyirəm','a5']] },
+    a4:{ text:'Çölə çıxanda yüngül yağış başlayır. Yağış havadakı radioaktiv tozu yerə endirir və paltarına, saçına yığır. Evə qayıtmaq istəyirsən. Nə edirsən?',
+      ch:[['Qapıda xarici paltarı çıxarıb bağlı torbaya qoyuram, duş alıram','a3'],['Elə geyimlə içəri keçib uşağın yanında uzanıram','e_a4']] },
+    a5:{ text:'Bir neçə saat sonra rəsmi təxliyə əmri verilir, toplama məntəqələrinə avtobuslar yönləndirilir. Nə edirsən?',
+      ch:[['Sənəd, dərman və su götürüb rəsmi marşrutla çıxıram','e_ok_a'],['Hamıdan əvvəl çıxmaq üçün öz yolumla gedirəm','e_a6']] },
+    e_a2:{ end:1, tone:'warn', title:'Tıxacda açıq havada qaldınız', text:'Saatlarla yolda qaldınız. Binanın divarları və damı şüanın böyük hissəsini saxlayır, maşında isə qoruma çox azdır. Üstəlik çıxanların çoxluğu təxliyə avtobuslarının da yolunu bağladı.', lesson:'Rəsmi əmr olmadan kütləvi qaçış yolları tıxayır. Əvvəl sığın, əmr gələndə çıx.' },
+    e_a3:{ end:1, tone:'warn', title:'Tabletə tələsdin', text:'Yod yalnız qalxanabənzər vəzini radioaktiv yoddan qoruyur və yalnız düzgün vaxtda və dozada işləyir. Tez və ya lazımsız verilən tablet qoruma vermir, bəzi insanlarda isə yan təsir yarada bilər.', lesson:'Yod tabletlərini yalnız rəsmi göstərişlə, göstərilən dozada və vaxtda qəbul et.' },
+    e_a4:{ end:1, tone:'warn', title:'Tozu evə gətirdin', text:'Çirklənmiş paltarla içəri keçdiyin üçün toz otağa və uşağın yanına yayıldı. Sığındığın yer artıq tam təmiz deyil.', lesson:'Çöldən gələndə xarici paltarı qapıda çıxarıb bağlı torbaya qoy və duş al: toz miqdarı xeyli azalır.' },
+    e_a6:{ end:1, tone:'warn', title:'Rəsmi marşrutdan kənara çıxdın', text:'Rəsmi marşrutlar təhlükəsiz keçidləri və çirklənmə yoxlama məntəqələrini əhatə edir. Öz yolunla getdiyin üçün yoxlamanı və təmizlənməni qaçırdın, həm də tıxaca düşdün.', lesson:'Marşrutlar və məntəqələr səni qorumaq üçün qurulur. Əmrə əməl et.' },
+    e_ok_a:{ end:1, tone:'ok', title:'Düzgün ardıcıllıq', text:'Əvvəl binada sığındın, rəsmi məlumatı gözlədin, sonra əmrlə çıxdın. Doza az oldu, ailə birlikdə təhlükəsiz məntəqəyə çatdı.', lesson:'Sığın, məlumatı izlə, əmr gələndə çıx. Sənəd, dərman və suyu əvvəlcədən hazır saxla.' }
+  }},
+  { tab:'Həmkar binada qalıb', role:'Rol: stansiyada növbətçi mühəndis', start:'b1', meter:true, nodes:{
+    b1:{ dose:5, text:'Partlayışdan 40 dəqiqə sonra. Həmkarın yaralanmayıb, qalın beton divarlı yan otaqda qalıb və telefonla danışır. Binanın girişində dozimetr saatda 50 mSv göstərir. Stasionar sensor dəhlizdə saatda 6 Sv göstərir. Xüsusi xilasetmə qrupu 10 dəqiqəyə çatacaq. Nə edirsən?',
+      ch:[['Dərhal özüm girib onu çıxarıram','e_b2'],['Girmirəm: həmkarın yerini və dəhlizin vəziyyətini mərkəzə deyib qrupu gözləyirəm','b3'],['Başqa işçilərlə, dozimetrsiz, tez girək','e_b2x']] },
+    b3:{ dose:6, text:'Girmirsən. Mərkəzə həmkarın dəqiq yerini, binanın planını və dəhlizdəki sensor göstəricisini deyirsən. Həmkarın beton divarın arxasında olduğu üçün orada doza gücü kiçikdir və o, yerində qala bilər. Qrup qoruyucu geyim, fərdi dozimetr və uzaqdan idarə olunan kamera ilə gəlir. Nə edirsən?',
+      ch:[['Qrupa yolu göstərib girişdən 30 m aralıda gözləyirəm','e_ok_b'],['Qrup gec qalır, səbirsizlənib onların arxasınca girirəm','e_b2']] },
+    e_b2:{ end:1, tone:'bad', dose:4005, title:'İkiniz də ağır doza aldınız', text:'Dəhlizdə doza gücü saatda 6 Sv idi. Zərbədən qapı ilişmişdi, çıxmaq 40 dəqiqə çəkdi. Hər ikiniz təxminən 4 Sv aldınız: bu, müalicəsiz təxminən yarı insan üçün ölümcül dozadır. Bir xilasedici əvəzinə iki ağır xəstə yarandı, halbuki həmkarın yerində qalsaydı az doza alacaqdı.', lesson:'Dozimetr və vaxt limiti olmadan girmək xilas deyil, ikinci qurbandır. Həmkarın beton divarın arxasında idi: qoruma və məsafə ona vaxt qazandırırdı.' },
+    e_b2x:{ end:1, tone:'bad', dose:5005, title:'Dozimetrsiz girənlər hamısı ağır doza aldı', text:'Dozimetr olmadığı üçün heç kim nə qədər qala biləcəyini bilmirdi. Saatda 6 Sv-lik dəhlizdə 50 dəqiqə qaldınız və təxminən 5 Sv aldınız. Qrupun hər üzvü həyat üçün təhlükəli radiasiya xəstəliyinə tutuldu.', lesson:'Dozimetr təhlükəni sezmək və vaxt limitini bilmək üçün lazımdır. Onsuz heç kim girməməlidir.' },
+    e_ok_b:{ end:1, tone:'ok', dose:6, title:'Hamı sağ qaldı', text:'Qrup kamera ilə dəhlizi yoxladı, qapını açdı və həmkarı 5 dəqiqəyə çıxardı. Həmkar beton divarın arxasında qaldığı üçün təxminən 15 mSv aldı. Xilasedicilər növbə ilə girdi və hər biri icazə verilən həddə yaxın doza aldı. Heç kim ağır zərər görmədi.', lesson:'Vaxt, məsafə, qoruma: qısa müddət, uzaq dayanmaq, beton divar və dozimetr. Xilas hazırlıqlı qrupun işidir, qəhrəmanlıq cəhdi deyil.' }
+  }},
+  { tab:'Meşədə tapılan silindr', role:'Rol: həftə sonu gəzintidə olan adam', start:'c1', meter:false, nodes:{
+    c1:{ text:'Həftə sonu meşədə gəzirsən. Kolun altında kiçik, ağır metal silindr tapırsan, üstündə solmuş təhlükə işarəsi var. Nə edirsən?',
+      ch:[['Götürüb evə aparıram, sonra araşdırıram','e_c1'],['Toxunmuram, geri çəkilirəm, yeri xatırlayıb 112-yə və ya FHN-ə zəng edirəm','c2']] },
+    c2:{ text:'Operator yerin ünvanını soruşur, silindrə yaxınlaşmamağı və başqalarını da yaxın buraxmamağı deyir. Nə edirsən?',
+      ch:[['Yeri dəqiq göstərib uzaqda dayanıram və mütəxəssisləri gözləyirəm','e_ok_c'],['Başqa gəzənlərə rast gəlməsin deyə silindri başqa yerə köçürürəm','e_c2']] },
+    e_c1:{ end:1, tone:'bad', title:'Naməlum mənbə evdə qaldı', text:'Belə silindrlər itirilmiş tibbi və ya sənaye şüa mənbələri ola bilər. Evdə saxlananda ailənin hər üzvü günlər və həftələr boyu şüalanır, dərində yanıqlar və radiasiya xəstəliyi başlayır. 1987-ci ildə Brazilyanın Qoyanya şəhərində tapılıb evə aparılan belə bir mənbə dörd nəfərin ölümünə və yüzlərlə insanın çirklənməsinə səbəb oldu.', lesson:'Təhlükə işarəsi olan naməlum əşyaya toxunma, götürmə. Məsafə saxla və xəbər ver.' },
+    e_c2:{ end:1, tone:'warn', title:'Təhlükəni dəyişdirdin', text:'Silindrə əl vurub köçürməklə birbaşa şüalandın və mənbənin yerini mütəxəssislərin bildiyi nöqtədən dəyişdin. Axtarış çətinləşdi, başqa insanların rastlaşma ehtimalı artdı.', lesson:'Heç nəyi köçürmə. Yeri dəqiq bildir və uzaq dur.' },
+    e_ok_c:{ end:1, tone:'ok', title:'Düzgün hərəkət', text:'Mütəxəssislər yeri ölçü cihazlarıyla yoxlayıb mənbəni xüsusi konteynerə yığdı. Toxunmadığın və uzaq durduğun üçün doza almadın.', lesson:'Toxunma, götürmə, köçürmə. Uzaqlaş, yeri xatırla, 112-yə və ya FHN-ə bildir.' }
+  }}
+  ];
+  var TAGS={ok:'DÜZGÜN QƏRAR',warn:'RİSK ARTDI',bad:'AĞIR NƏTİCƏ'};
+  var cur=0, hist=[SCN[0].start];
+  var tabsEl=$('stabs'), body=$('sbody');
+
+  function sdose(m){
+    var txt = m>=1000 ? (m/1000).toFixed(1).replace('.',',')+' Sv' : (m>=10 ? Math.round(m) : m.toFixed(1).replace('.',','))+' mSv';
+    var w=Math.max(2,Math.min(100,(Math.log10(Math.max(m*1000,0.1))+1)/8*100));
+    var tone, v;
+    if(m>=4000){ tone='crit'; v='Ölümcül ola bilən doza'; }
+    else if(m>=1000){ tone='crit'; v='Ağır radiasiya xəstəliyi'; }
+    else if(m>=100){ tone='crit'; v='Xərçəng riski statistik artır'; }
+    else if(m>=20){ tone='warn'; v='İllik iş həddindən yuxarı'; }
+    else { tone='ok'; v='Aşağı doza'; }
+    return {txt:txt,w:w.toFixed(1),tone:tone,verdict:v};
+  }
+  function render(focus){
+    var sc=SCN[cur], key=hist[hist.length-1], n=sc.nodes[key], h='';
+    $('srole').textContent=sc.role;
+    $('sstep').textContent=n.end ? 'Nəticə' : 'Addım '+hist.length;
+    if(sc.meter && n.dose!=null){
+      var d=sdose(n.dose);
+      h+='<div class="meter"><span class="small">Sənin dozan (nümunə)</span><b class="mv">'+d.txt+'</b><div class="tr"><i class="t-'+d.tone+'" style="width:'+d.w+'%"></i></div><span class="small">'+d.verdict+'</span></div>';
+    }
+    if(n.end){
+      h+='<div class="endcard '+n.tone+'"><span class="endtag">'+TAGS[n.tone]+'</span><h3 tabindex="-1">'+n.title+'</h3><p>'+n.text+'</p><div class="lesson"><b>Dərs:</b> '+n.lesson+'</div></div>';
+      h+='<div class="btns" style="margin-top:16px"><button class="btn" data-act="back" type="button">Başqa seçim et</button><button class="btn soft" data-act="restart" type="button">Başdan başla</button></div>';
+    } else {
+      h+='<p class="scene" tabindex="-1">'+n.text+'</p><div class="choices">'+n.ch.map(function(c){ return '<button class="choice" type="button" data-next="'+c[1]+'">'+c[0]+'</button>'; }).join('')+'</div>';
+      if(hist.length>1) h+='<div class="btns" style="margin-top:14px"><button class="btn soft" data-act="back" type="button">Geri</button></div>';
+    }
+    body.innerHTML=h;
+    if(focus){ var f=body.querySelector('.scene')||body.querySelector('.endcard h3'); if(f) f.focus(); }
+  }
+  function buildTabs(){
+    tabsEl.innerHTML=SCN.map(function(s,i){ return '<button class="tab" type="button" data-i="'+i+'" aria-pressed="'+(i===cur)+'">'+s.tab+'</button>'; }).join('');
+  }
+  tabsEl.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    cur=+b.getAttribute('data-i'); hist=[SCN[cur].start]; buildTabs(); render(false);
+  });
+  body.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var nx=b.getAttribute('data-next'), act=b.getAttribute('data-act');
+    if(nx){ hist.push(nx); render(true); }
+    else if(act==='back'){ if(hist.length>1) hist.pop(); render(true); }
+    else if(act==='restart'){ hist=[SCN[cur].start]; render(true); }
+  });
+  buildTabs(); render(false);
 })();
 
 /* ---------- reaktor simulyatoru ---------- */
