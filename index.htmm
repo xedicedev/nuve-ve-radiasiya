@@ -1,0 +1,1033 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Nüvə və radiasiya</title>
+<meta name="claude:search" content="Azərbaycan dilində interaktiv təhsil saytı: nüvə reaktoru simulyatoru, radiasiya növləri, qəza mərhələləri, doza şkalası və təcili hal qaydaları. Gücü artırıb soyutmanı söndürəndə reaktor partlayır, həyəcan səsi və SOS siqnalı verilir. Tünd alətlər paneli, Geiger sayğacı, sarı-qara təhlükə rəngləri. Nüvə təhlükəsizliyi, Çernobıl və Fukusima izahı.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: tək geniş sütun; yuxarıda tünd alətlər paneli kimi simulyator (canvas + ölçü cihazları),
+   altında oxu bölmələri: solda başlıq, sağda məzmun. Təhlükə işarəsi sarı-qara, yalnız bir yerdə (simulyator) güclü rəng. */
+:root{
+  --bg:#edf0ee; --surface:#f8faf9; --fg:#121715; --muted:#4c5a54; --line:#cbd5d0;
+  --accent:#e6a700; --accent-ink:#1a1400; --link:#7a5200;
+  --ok:#1f8a4c; --warn:#d98c00; --crit:#d12f22;
+  --on-ok:#04150b; --on-warn:#1a1100; --on-crit:#ffffff;
+  --scope-bg:#0a0f13; --scope-fg:#d7e4dc;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1211; --surface:#151c1a; --fg:#e8eeea; --muted:#9bafa7; --line:#27312d;
+    --accent:#ffbf1f; --accent-ink:#181200; --link:#ffbf1f;
+    --ok:#4cc486; --warn:#f0a030; --crit:#ff6a5c;
+    --on-ok:#04150b; --on-warn:#1a1100; --on-crit:#1a0300;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1211; --surface:#151c1a; --fg:#e8eeea; --muted:#9bafa7; --line:#27312d;
+  --accent:#ffbf1f; --accent-ink:#181200; --link:#ffbf1f;
+  --ok:#4cc486; --warn:#f0a030; --crit:#ff6a5c;
+  --on-ok:#04150b; --on-warn:#1a1100; --on-crit:#1a0300;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--f-body); font-size:16px; line-height:1.6;
+  padding-block:0 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+a{color:var(--link)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+
+/* üst zolaq */
+.top{display:flex;align-items:center;gap:20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:1.4rem;white-space:nowrap}
+.brand svg{width:30px;height:30px;flex:none}
+.top nav{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;font-size:.9rem;margin-left:auto;min-width:0;scrollbar-width:thin}
+.top nav a{color:var(--muted);text-decoration:none;padding:4px 0}
+.top nav a:hover{color:var(--fg);text-decoration:underline}
+
+/* hero */
+.hero{padding:44px 0 26px}
+.hero h1{font-family:var(--f-display);font-weight:700;font-size:clamp(2.6rem,8vw,5.2rem);line-height:.95;margin:0 0 18px;letter-spacing:-.01em;max-width:14ch}
+.hero p{margin:0;max-width:62ch;color:var(--muted);font-size:1.08rem}
+
+/* simulyator */
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sim-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr)}
+.scope{position:relative;background:var(--scope-bg);min-width:0;overflow:hidden}
+.scope canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.pill{position:absolute;left:12px;top:12px;font-family:var(--f-mono);font-weight:600;font-size:.78rem;letter-spacing:.06em;padding:5px 10px;border-radius:3px;background:var(--ok);color:var(--on-ok)}
+.sim[data-stage="warn"] .pill{background:var(--warn);color:var(--on-warn)}
+.sim[data-stage="danger"] .pill,.sim[data-stage="boom"] .pill{background:var(--crit);color:var(--on-crit)}
+.lamp{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-weight:600;font-size:.8rem;background:#2a1411;color:#7d4a44;border:2px solid #4a2621;transition:background .05s,box-shadow .05s}
+.lamp.on{background:var(--crit);color:var(--on-crit);border-color:var(--crit);box-shadow:0 0 22px var(--crit)}
+.sosbar{position:absolute;left:0;right:0;bottom:0;padding:9px 12px;text-align:center;font-family:var(--f-mono);font-weight:600;letter-spacing:.14em;font-size:.9rem;background:var(--crit);color:var(--on-crit);opacity:.3}
+.sosbar.on{opacity:1}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.scope.shake canvas{animation:shake .7s linear}
+@keyframes shake{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,4px)}30%{transform:translate(6px,-5px)}45%{transform:translate(-5px,-3px)}60%{transform:translate(4px,4px)}80%{transform:translate(-2px,2px)}}
+@media (prefers-reduced-motion: reduce){
+  .scope.shake canvas{animation:none}
+  #flash.go{animation-duration:.4s}
+}
+
+.panel{padding:18px;display:flex;flex-direction:column;gap:18px;border-left:1px solid var(--line);min-width:0}
+.rd .k{display:block;font-size:.78rem;letter-spacing:.04em;color:var(--muted)}
+.rd .v{font-family:var(--f-mono);font-size:1.9rem;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.2}
+.rd .v small{font-size:.9rem;color:var(--muted);font-weight:400}
+.rd.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gauge{position:relative;height:10px;border-radius:2px;margin:8px 0 22px;background:linear-gradient(90deg,var(--ok) 0 28.6%,var(--warn) 28.6% 50%,var(--crit) 50% 85.7%,var(--fg) 85.7%)}
+.gauge::before{content:"";position:absolute;inset:0;background:var(--surface);opacity:.55;border-radius:2px}
+.gauge i{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;left:16%;background:var(--fg);border-radius:1px;box-shadow:0 0 0 2px var(--surface)}
+.gauge b{position:absolute;top:14px;transform:translateX(-50%);font:400 .66rem var(--f-mono);color:var(--muted)}
+#dv.tone-ok{color:var(--ok)} #dv.tone-warn{color:var(--warn)} #dv.tone-crit{color:var(--crit)}
+
+.ctl label.lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:.92rem;margin-bottom:2px}
+.ctl output{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.scale{display:flex;justify-content:space-between;font:400 .68rem var(--f-mono);color:var(--muted)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ok) 0 50%,var(--warn) 50% 75%,var(--crit) 75%)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ok) 0 50%,var(--warn) 50% 75%,var(--crit) 75%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--fg);border:3px solid var(--surface);margin-top:-7px;box-shadow:0 0 0 1px var(--fg)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--fg);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--fg)}
+input[type=range].plain::-webkit-slider-runnable-track{background:var(--line)}
+input[type=range].plain::-moz-range-track{background:var(--line)}
+input[type=range]:disabled{opacity:.45;cursor:not-allowed}
+
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:.92rem;position:relative}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .track{width:44px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.switch .track::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--fg);transition:transform .2s}
+.switch input:checked + .track{background:var(--ok)}
+.switch input:checked + .track::after{transform:translateX(20px);background:#fff}
+.switch input:focus-visible + .track{outline:2px solid var(--link);outline-offset:2px}
+.switch input:disabled + .track{opacity:.45}
+.switch em{font-style:normal;font-family:var(--f-mono);font-weight:400;color:var(--muted);font-size:.82rem;margin-left:auto}
+
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:600;font-size:.88rem;padding:9px 13px;border-radius:4px;border:1px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer;line-height:1.2}
+.btn:hover:not(:disabled){background:var(--fg);color:var(--bg)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.main:hover:not(:disabled){filter:brightness(1.08);background:var(--accent);color:var(--accent-ink)}
+.btn.soft{border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.status{margin:0;padding:14px 18px;border-top:1px solid var(--line);font-size:.98rem;min-height:3.4em}
+.status strong{font-family:var(--f-mono);font-weight:600;font-size:.82rem;letter-spacing:.05em;margin-right:6px}
+.sim-note{margin:0;padding:12px 18px 16px;font-size:.84rem;color:var(--muted);border-top:1px solid var(--line)}
+
+.emerg{border-top:5px solid var(--crit);padding:22px 18px 26px;background:var(--surface)}
+.emerg h2{font-family:var(--f-display);font-weight:700;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1;margin:0 0 6px}
+.emerg>p{margin:0 0 14px;color:var(--muted)}
+.emerg ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px;counter-reset:e}
+.emerg li{counter-increment:e;padding-left:40px;position:relative}
+.emerg li::before{content:counter(e);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--crit);color:var(--on-crit);display:grid;place-items:center;font:600 .85rem var(--f-mono)}
+.emerg li b{display:block}
+
+/* oxu bölmələri */
+.sec{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px 56px;padding:64px 0 8px;margin-top:56px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.sec>header h2{font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,4.5vw,3rem);line-height:1;margin:0 0 12px}
+.sec>header p{margin:0;color:var(--muted);font-size:.98rem}
+.sec .body{min-width:0;padding-bottom:40px}
+.sec .body>p{max-width:68ch;margin:0 0 16px}
+.sec h3{font-family:var(--f-display);font-weight:700;font-size:1.45rem;line-height:1.1;margin:0 0 6px}
+@media (max-width:860px){
+  .sim-grid{grid-template-columns:minmax(0,1fr)}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+  .sec{grid-template-columns:minmax(0,1fr);padding-top:44px;margin-top:40px}
+  .top nav{margin-left:0}
+  .top{flex-direction:column;align-items:flex-start;gap:8px}
+  .top nav{max-width:100%}
+}
+
+/* radiasiya növləri */
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface);margin-bottom:22px}
+.diagram svg{display:block;min-width:640px;width:100%;height:auto}
+.diagram text{font-family:var(--f-body);fill:var(--muted);font-size:12px}
+.diagram .rl{font-family:var(--f-mono);font-weight:600;fill:var(--fg);font-size:13px}
+.diagram .bar{fill:var(--muted);opacity:.55}
+.ray{stroke-width:4;stroke-linecap:round;fill:none}
+.r-a{stroke:var(--crit)} .r-b{stroke:var(--warn)} .r-g{stroke:var(--fg)} .r-n{stroke:var(--ok)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:0 0 26px;border-top:1px solid var(--line)}
+.types>div{padding:16px 16px 16px 0;border-bottom:1px solid var(--line)}
+.types .sym{font-family:var(--f-display);font-weight:700;font-size:2.4rem;line-height:1}
+.types p{margin:4px 0 0;font-size:.94rem;color:var(--muted)}
+.units{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0;max-width:68ch}
+.units dt{font-family:var(--f-mono);font-weight:600}
+.units dd{margin:0}
+
+/* qəza zənciri */
+.chain{list-style:none;margin:0 0 36px;padding:0;counter-reset:c;max-width:68ch}
+.chain li{counter-increment:c;position:relative;padding:0 0 22px 54px}
+.chain li::before{content:counter(c);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font:600 .9rem var(--f-mono)}
+.chain li::after{content:"";position:absolute;left:16px;top:38px;bottom:4px;width:2px;background:var(--line)}
+.chain li:last-child::after{display:none}
+.chain li:nth-child(5)::before{background:var(--crit);color:var(--on-crit)}
+.chain b{display:block;font-size:1.05rem}
+.cases{border-top:1px solid var(--line)}
+.cases article{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.cases .yr{font-family:var(--f-display);font-weight:700;font-size:2.5rem;line-height:1}
+.cases h3{margin:0 0 4px}
+.cases p{margin:0;max-width:62ch}
+.ines{display:inline-block;margin-left:8px;font:600 .72rem var(--f-mono);padding:2px 7px;border-radius:3px;background:var(--accent);color:var(--accent-ink);vertical-align:middle}
+@media (max-width:520px){.cases article{grid-template-columns:minmax(0,1fr)}}
+
+/* nəticələr */
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:28px;border-top:1px solid var(--line)}
+.phases>div{padding:16px 18px 16px 0;border-bottom:1px solid var(--line)}
+.phases .when{font:600 .78rem var(--f-mono);letter-spacing:.05em;color:var(--muted)}
+.phases p{margin:4px 0 0;font-size:.95rem}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.94rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;letter-spacing:.04em;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td:first-child{font-family:var(--f-mono);font-weight:600;white-space:nowrap}
+
+/* doza şkalası */
+.doses{list-style:none;margin:0;padding:0;max-width:760px}
+.doses li{padding:12px 0;border-bottom:1px solid var(--line)}
+.doses .dl{display:flex;gap:14px;align-items:baseline;margin-bottom:6px}
+.doses .dl b{font-family:var(--f-mono);min-width:5.6em;font-variant-numeric:tabular-nums}
+.doses .dl span{font-size:.94rem}
+.doses .tr{height:10px;border-radius:2px;background:var(--line);overflow:hidden}
+.doses .tr i{display:block;height:100%;border-radius:2px}
+.t-ok{background:var(--ok)} .t-warn{background:var(--warn)} .t-crit{background:var(--crit)}
+.axis{display:flex;justify-content:space-between;font:400 .72rem var(--f-mono);color:var(--muted);margin-top:8px;max-width:760px}
+
+/* vaxt məsafə qoruma */
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;margin-bottom:28px;border-top:1px solid var(--line)}
+.trio>div{padding:16px 18px 16px 0;border-bottom:1px solid var(--line)}
+.trio .big{font-family:var(--f-display);font-weight:700;font-size:1.9rem;line-height:1}
+.trio p{margin:4px 0 0;font-size:.94rem;color:var(--muted)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 36px;border:1px solid var(--line);border-radius:6px;padding:20px;background:var(--surface)}
+.calc h3{grid-column:1/-1;margin:0}
+.calc .out{display:flex;flex-direction:column;gap:4px;justify-content:center}
+.calc .out .num{font-family:var(--f-mono);font-size:2.3rem;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
+.calc .out .verdict{font-weight:600}
+.calc .tr{height:10px;border-radius:2px;background:var(--line);overflow:hidden;margin:6px 0}
+.calc .tr i{display:block;height:100%;width:10%}
+.calc select{font:inherit;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+.calc .fld{margin-bottom:12px}
+.small{font-size:.84rem;color:var(--muted)}
+@media (max-width:700px){.calc{grid-template-columns:minmax(0,1fr)}}
+
+/* təcili hal */
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 32px}
+.three>div{border-top:4px solid var(--fg);padding-top:14px;padding-bottom:24px}
+.three>div:first-child{border-top-color:var(--crit)}
+.three ul{margin:8px 0 0;padding-left:1.15em}
+.three li{margin-bottom:8px}
+.myths{margin:0;max-width:70ch}
+.myths dt{font-weight:600;padding-top:16px;border-top:1px solid var(--line)}
+.myths dt span{font:600 .74rem var(--f-mono);color:var(--crit);letter-spacing:.05em;margin-right:8px}
+.myths dd{margin:4px 0 16px}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted);max-width:80ch}
+</style>
+
+<div class="site" lang="az">
+<div class="wrap">
+
+<div class="top">
+  <div class="brand">
+    <svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><circle r="1.05" fill="var(--accent)"/><g fill="var(--accent-ink)" transform="scale(.9)"><path d="M-0.5,-0.866 A1,1 0 0 1 0.5,-0.866 L0.15,-0.2598 A0.3,0.3 0 0 0 -0.15,-0.2598 Z"/><path d="M1,0 A1,1 0 0 1 0.5,0.866 L0.15,0.2598 A0.3,0.3 0 0 0 0.3,0 Z"/><path d="M-0.5,0.866 A1,1 0 0 1 -1,0 L-0.3,0 A0.3,0.3 0 0 0 -0.15,0.2598 Z"/><circle r="0.17"/></g></svg>
+    Nüvə və radiasiya
+  </div>
+  <nav aria-label="Bölmələr">
+    <a href="#simulyator">Simulyator</a>
+    <a href="#radiasiya">Radiasiya</a>
+    <a href="#qeza">Qəza necə baş verir</a>
+    <a href="#netice">Nəticələr</a>
+    <a href="#doza">Doza</a>
+    <a href="#qoruma">Qoruma</a>
+    <a href="#hereket">Təcili hal</a>
+  </nav>
+</div>
+
+<section class="hero">
+  <h1>Reaktor nə vaxt təhlükəyə çevrilir?</h1>
+  <p>Gücü artır, soyutmanı söndür və qəzanın necə inkişaf etdiyini canlı izlə. Temperatur həddi keçəndə həyəcan səsi gələcək, partlayışdan sonra isə SOS siqnalı və təcili hal addımları görünəcək. Altda radiasiyanın nə olduğu və təhlükə zamanı necə davranmaq lazım olduğu izah olunur.</p>
+</section>
+
+<section class="sim" id="simulyator" data-stage="ok" aria-label="Reaktor simulyatoru">
+  <div class="sim-grid">
+    <div class="scope" id="scope">
+      <canvas id="cv" role="img" aria-label="Reaktor binasının, nüvənin və soyutma qülləsinin sxematik görüntüsü"></canvas>
+      <span class="pill" id="pill">NORMAL</span>
+      <span class="lamp" id="lamp" aria-hidden="true">SOS</span>
+      <div class="sosbar" id="sosbar" hidden>SOS · TƏCİLİ HAL · SOS</div>
+      <div id="flash"></div>
+    </div>
+
+    <div class="panel">
+      <div class="rd">
+        <span class="k">Nüvə temperaturu</span>
+        <span class="v"><span id="tv">237</span> <small>°C</small></span>
+        <div class="gauge" aria-hidden="true"><i id="tm"></i><b style="left:28.6%">400</b><b style="left:50%">700</b><b style="left:85.7%">1200</b></div>
+      </div>
+      <div class="rd row">
+        <div><span class="k">Reaktorun gücü</span><span class="v"><span id="pv">70</span><small>%</small></span></div>
+        <div><span class="k">Geiger sayğacı</span><span class="v" id="dv"><span id="dn">0,12</span> <small id="du">µSv/saat</small></span></div>
+      </div>
+
+      <div class="ctl">
+        <label class="lab" for="pw">Gücü artır <output id="pwo" for="pw">70%</output></label>
+        <input type="range" id="pw" min="0" max="200" step="1" value="70" aria-describedby="pwhint">
+        <div class="scale" id="pwhint"><span>0</span><span>nominal 100%</span><span>200%</span></div>
+      </div>
+
+      <label class="switch" for="cool">
+        <input type="checkbox" id="cool" checked>
+        <span class="track"></span>
+        Soyutma sistemi
+        <em id="coolstate">işləyir</em>
+      </label>
+
+      <div class="btns">
+        <button class="btn main" id="bMax" type="button">Gücü 200%-ə qaldır</button>
+        <button class="btn" id="bCool" type="button">Soyutmanı kəs</button>
+        <button class="btn" id="bScram" type="button">SCRAM · dayandır</button>
+      </div>
+      <div class="btns">
+        <button class="btn soft" id="bReset" type="button">Yenidən başlat</button>
+        <button class="btn soft" id="bSnd" type="button" aria-pressed="true">Səs: açıq</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="status" id="status" aria-live="polite"><strong>NORMAL</strong>Normal rejim. Soyutma istiliyi aparır, reaktor sabit işləyir.</p>
+
+  <section class="emerg" id="emerg" hidden aria-label="Təcili hal">
+    <h2>Təcili hal: ilk 6 addım</h2>
+    <p>Bu, real stansiya qəzasında yaxınlıqda yaşayan insanlar üçün ümumi qaydadır. Rəsmi göstərişlər həmişə üstündür.</p>
+    <ol>
+      <li><b>Binaya keçin</b>Qapı və pəncərələri bağlayın, çöldə qalmayın.</li>
+      <li><b>Havalandırmanı söndürün</b>Kondisioner və hava dəyişən qurğuları bağlayın.</li>
+      <li><b>Rəsmi məlumatı izləyin</b>Radio, TV və FHN bildirişlərinə qulaq asın. Həyati təhlükə varsa 112.</li>
+      <li><b>Çölə çıxmısınızsa</b>Xarici paltarı çıxarıb bağlı torbaya qoyun, duş alın.</li>
+      <li><b>Yod tabletləri</b>Yalnız rəsmi göstərişlə qəbul edin, özbaşına yox.</li>
+      <li><b>Təxliyə əmri gəlsə</b>Dərhal və sakit çıxın. Sənədləri və dərmanları götürün.</li>
+    </ol>
+  </section>
+
+  <p class="sim-note">Bu, öyrədici sadələşdirmədir. Real stansiyalarda çoxlu avtomatik təhlükəsizlik sistemi var, burada onlar qəsdən söndürülüb. Nüvə stansiyası atom bombası kimi partlamır: real qəzalardakı partlayışlar buxar və ya hidrogen təzyiqindən yaranıb. Doza rəqəmləri nümunədir.</p>
+</section>
+
+<!-- RADİASİYA -->
+<section class="sec" id="radiasiya">
+  <header>
+    <h2>Radiasiya nədir?</h2>
+    <p>Atom nüvələrinin parçalanması zamanı ayrılan enerji və hissəciklər.</p>
+  </header>
+  <div class="body">
+    <p>Qeyri-sabit atom nüvəsi sabit hala keçmək üçün enerji və ya hissəcik buraxır. Bu şüalanma maddədən keçəndə atomlardan elektron qopara bilir (ionlaşdırır) və canlı hüceyrələrin DNT-sinə zərər verir. Radiasiyanı görmək, iyləmək və ya hiss etmək olmur, yalnız dozimetr və ya Geiger sayğacı göstərir. Telefon, Wi-Fi və gün işığı ionlaşdırmayan şüalanmadır, buna daxil deyil.</p>
+
+    <div class="diagram" role="img" aria-label="Alfa kağızda, beta alüminiumda, qamma qurğuşunda zəifləyir, neytron isə su və betonda dayanır.">
+      <svg viewBox="0 0 720 300">
+        <rect class="bar" x="220" y="22" width="4" height="236"/>
+        <rect class="bar" x="330" y="22" width="9" height="236"/>
+        <rect class="bar" x="440" y="22" width="16" height="236"/>
+        <rect class="bar" x="570" y="22" width="34" height="236"/>
+        <text x="222" y="278" text-anchor="middle">Kağız</text>
+        <text x="334" y="278" text-anchor="middle">Alüminium</text>
+        <text x="448" y="278" text-anchor="middle">Qurğuşun</text>
+        <text x="587" y="278" text-anchor="middle">Su / beton</text>
+
+        <text class="rl" x="16" y="62">α alfa</text>
+        <line class="ray r-a" x1="110" y1="58" x2="218" y2="58"/>
+        <text class="rl" x="16" y="122">β beta</text>
+        <line class="ray r-b" x1="110" y1="118" x2="328" y2="118"/>
+        <text class="rl" x="16" y="182">γ qamma</text>
+        <line class="ray r-g" x1="110" y1="178" x2="438" y2="178"/>
+        <line class="ray r-g" x1="458" y1="178" x2="568" y2="178" stroke-dasharray="3 9" opacity=".55"/>
+        <text class="rl" x="16" y="242">n neytron</text>
+        <line class="ray r-n" x1="110" y1="238" x2="568" y2="238"/>
+        <text x="500" y="168" text-anchor="middle">zəifləyir</text>
+      </svg>
+    </div>
+
+    <div class="types">
+      <div><div class="sym">α</div><b>Alfa</b><p>Ağır hissəcik. Dəri və kağız saxlayır, amma udulsa və ya nəfəslə daxil olsa təhlükəlidir.</p></div>
+      <div><div class="sym">β</div><b>Beta</b><p>Elektron axını. Bir neçə millimetr alüminium və ya şüşə saxlayır, dərini yandıra bilər.</p></div>
+      <div><div class="sym">γ</div><b>Qamma, rentgen</b><p>Elektromaqnit dalğası. Bədəndən keçir, qalın beton və qurğuşun zəiflədir.</p></div>
+      <div><div class="sym">n</div><b>Neytron</b><p>Reaktorun yaxınlığında olur. Su, polietilen və beton kimi hidrogenli maddələr saxlayır.</p></div>
+    </div>
+
+    <h3>Ölçü vahidləri</h3>
+    <dl class="units">
+      <dt>Bq</dt><dd>Bekkerel. Maddədə saniyədə neçə nüvə parçalanır.</dd>
+      <dt>Gy</dt><dd>Qrey. Bədənin neçə enerji udduğunu göstərir.</dd>
+      <dt>Sv</dt><dd>Zivert. Bioloji təsiri ölçür və doza haqqında danışanda əsas vahiddir. 1 Sv = 1000 mSv = 1 000 000 µSv.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- QƏZA NECƏ BAŞ VERİR -->
+<section class="sec" id="qeza">
+  <header>
+    <h2>Qəza necə baş verir?</h2>
+    <p>Əksər ağır qəzalar eyni əsas səbəbdən başlayır: soyutma itir.</p>
+  </header>
+  <div class="body">
+    <ol class="chain">
+      <li><b>Soyutma itir</b>Elektrik kəsilir, nasoslar dayanır və ya boru sıradan çıxır. Su istiliyi artıq aparmır.</li>
+      <li><b>Qalıq istilik yığılır</b>Reaktor dayandırılsa belə yanacaq istilik verməyə davam edir. Dayandırmadan dərhal sonra bu, nominal gücün təxminən 6–7%-nə bərabərdir.</li>
+      <li><b>Nüvə qızır, su azalır</b>Su qaynayıb azalır, yanacaq çubuqları açılır. Təxminən 1200 °C-dən yuxarıda sirkonium örtük buxarla reaksiyaya girir və hidrogen ayrılır.</li>
+      <li><b>Təzyiq artır</b>Buxar və hidrogen toplanır. Təzyiq binanın dayanıqlığını aşanda partlayış baş verir.</li>
+      <li><b>Radioaktiv buraxılış</b>Zədələnmiş qabıqdan radioaktiv qaz və toz xaricə çıxır, külək onu uzaqlara aparır.</li>
+    </ol>
+
+    <h3>Üç real hadisə</h3>
+    <p class="small" style="margin:0 0 10px">INES: nüvə hadisələrinin 0-dan 7-yə qədər beynəlxalq şkalası.</p>
+    <div class="cases">
+      <article>
+        <div class="yr">1979</div>
+        <div><h3>Three Mile Island, ABŞ <span class="ines">INES 5</span></h3>
+        <p>Soyuducu su itkisi və ilişib qalmış klapan nüvənin qismən əriməsinə səbəb oldu. Bina radioaktiv maddələrin böyük hissəsini saxladı, ətraf əhaliyə əhəmiyyətli sağlamlıq təsiri aşkar edilməyib.</p></div>
+      </article>
+      <article>
+        <div class="yr">1986</div>
+        <div><h3>Çernobıl, Ukrayna <span class="ines">INES 7</span></h3>
+        <p>4-cü blokda təhlükəsizlik sınağı zamanı güc nəzarətsiz artdı, buxar partlayışı reaktoru dağıtdı və qrafit yandı. Radioaktiv bulud Avropanın böyük hissəsinə yayıldı. Pripyat təxliyə edildi, ətrafda 30 km-lik qadağan zona yaradıldı.</p></div>
+      </article>
+      <article>
+        <div class="yr">2011</div>
+        <div><h3>Fukusima-1, Yaponiya <span class="ines">INES 7</span></h3>
+        <p>Zəlzələ və sunami elektrik təchizatını və ehtiyat generatorları sıradan çıxardı, soyutma dayandı. Bir neçə blokda nüvə əridi, hidrogen partlayışları binaları zədələdi. Yüz mindən çox insan evini tərk etdi.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- NƏTİCƏLƏR -->
+<section class="sec" id="netice">
+  <header>
+    <h2>Partlayışdan sonra nə baş verir?</h2>
+    <p>Təhlükə partlayışla bitmir, mərhələlərlə davam edir.</p>
+  </header>
+  <div class="body">
+    <div class="phases">
+      <div><div class="when">İLK SAATLAR</div><h3>Birbaşa təsir</h3><p>Partlayış, yanğın və yüksək radiasiya. Stansiya işçiləri və yanğınsöndürənlər kəskin radiasiya xəstəliyi riski ilə üzləşir: ürəkbulanma, zəiflik, qan hüceyrələrinin azalması.</p></div>
+      <div><div class="when">GÜNLƏR, HƏFTƏLƏR</div><h3>Radioaktiv bulud</h3><p>Külək çirklənməni yayır. Yağış onu yerə endirir. Yod-131 qalxanabənzər vəziyə toplanır, süd və yaşıl tərəvəz məhdudlaşdırılır.</p></div>
+      <div><div class="when">İLLƏR, ONİLLİKLƏR</div><h3>Torpaq çirklənir</h3><p>Uzunömürlü izotoplar ərazini qadağan zonaya çevirir. Uzunmüddətli təsir statistik olaraq xərçəng riskinin artmasıdır.</p></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>İzotop</th><th>Yarımparçalanma dövrü</th><th>Əsas təhlükə</th></tr></thead>
+        <tbody>
+          <tr><td>Yod-131</td><td>≈ 8 gün</td><td>Qalxanabənzər vəzidə toplanır, süd və tərəvəzlə daxil ola bilər.</td></tr>
+          <tr><td>Sezium-137</td><td>≈ 30 il</td><td>Torpağı onilliklərlə çirkləndirir, qida zəncirinə keçir.</td></tr>
+          <tr><td>Stronsium-90</td><td>≈ 29 il</td><td>Kalsiuma oxşadığı üçün sümük toxumasında toplanır.</td></tr>
+          <tr><td>Plutonium-239</td><td>≈ 24 100 il</td><td>Toz kimi ağciyərə düşərsə təhlükəlidir (alfa şüası).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- DOZA -->
+<section class="sec" id="doza">
+  <header>
+    <h2>Doza şkalası</h2>
+    <p>Hər cizgi əvvəlkindən qat-qat böyükdür: şkala loqarifmikdir.</p>
+  </header>
+  <div class="body">
+    <ul class="doses" id="doses"></ul>
+    <div class="axis"><span>0,1 µSv</span><span>1 mSv</span><span>1 Sv</span><span>10 Sv</span></div>
+    <p class="small" style="margin-top:14px">Rəqəmlər yuvarlaqlaşdırılmış ümumi istinad dəyərləridir. Fərdi risk yaşdan, sağlamlıqdan və dozanın nə qədər vaxta yayılmasından asılıdır.</p>
+  </div>
+</section>
+
+<!-- QORUMA -->
+<section class="sec" id="qoruma">
+  <header>
+    <h2>Vaxt, məsafə, qoruma</h2>
+    <p>Radiasiyadan qorunmağın üç əsas qaydası.</p>
+  </header>
+  <div class="body">
+    <div class="trio">
+      <div><div class="big">Vaxt</div><p>Mənbənin yanında nə qədər az qalsan, doza bir o qədər azdır. Doza vaxtla düz mütənasibdir.</p></div>
+      <div><div class="big">Məsafə</div><p>Nöqtəvi mənbədən 2 dəfə uzaqlaşanda doza 4 dəfə azalır (məsafənin kvadratı qanunu).</p></div>
+      <div><div class="big">Qoruma</div><p>Beton, qurğuşun, torpaq və su arasında divar şüanı zəiflədir. Qalın divar daxili otaq kimi sığınacaqdır.</p></div>
+    </div>
+
+    <div class="calc">
+      <h3>Özün yoxla</h3>
+      <div>
+        <div class="fld">
+          <label class="lab" for="dist" style="display:flex;justify-content:space-between;font-weight:600">Məsafə <output id="disto">5 m</output></label>
+          <input class="plain" type="range" id="dist" min="1" max="50" step="1" value="5">
+        </div>
+        <div class="fld">
+          <label class="lab" for="tmn" style="display:flex;justify-content:space-between;font-weight:600">Qalma vaxtı <output id="tmno">10 dəq</output></label>
+          <input class="plain" type="range" id="tmn" min="1" max="120" step="1" value="10">
+        </div>
+        <div class="fld">
+          <label class="lab" for="sh" style="display:block;font-weight:600;margin-bottom:4px">Arada divar</label>
+          <select id="sh">
+            <option value="1">Yoxdur</option>
+            <option value="0.12">2 sm qurğuşun</option>
+            <option value="0.06">20 sm beton</option>
+            <option value="0.001">50 sm beton</option>
+          </select>
+        </div>
+        <p class="small" style="margin:0">Nümunə mənbə: 1 m məsafədə saatda 1 Sv verən nöqtəvi qamma mənbəyi. Divar təsiri Cs-137 qammasına görə təxminidir.</p>
+      </div>
+      <div class="out" aria-live="polite">
+        <span class="small">Aldığın doza</span>
+        <span class="num" id="cdose">0,67 mSv</span>
+        <div class="tr"><i id="cbar" class="t-ok"></i></div>
+        <span class="verdict" id="cverd">Aşağı</span>
+        <span class="small" id="crate">Doza gücü: 40 mSv/saat</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TƏCİLİ HAL -->
+<section class="sec" id="hereket">
+  <header>
+    <h2>Təcili halda nə etməli?</h2>
+    <p>Sakit qal, qərarı rəsmi məlumata görə ver.</p>
+  </header>
+  <div class="body">
+    <div class="three">
+      <div>
+        <h3>Xəbərdarlıq siqnalı eşidəndə</h3>
+        <ul>
+          <li>Dərhal bina içinə keç, qapı və pəncərələri bağla.</li>
+          <li>Havalandırma və kondisioneri söndür.</li>
+          <li>Heyvanları və uşaqları içəri gətir.</li>
+          <li>Radio, TV və FHN bildirişlərini izlə. Həyati təhlükədə 112.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Təxliyə əmri gələndə</h3>
+        <ul>
+          <li>Səbirlə, amma gecikmədən çıx.</li>
+          <li>Sənədlər, dərmanlar, su və bir dəst təmiz paltar götür.</li>
+          <li>Rəsmi marşrutla get, tıxac yaratma.</li>
+          <li>Yod tabletlərini yalnız rəsmi göstərişlə iç.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Təhlükə keçəndən sonra</h3>
+        <ul>
+          <li>Çölə çıxmısansa, xarici paltarı çıxarıb torbaya qoy və duş al.</li>
+          <li>Qapalı qalmış qida və suyu rəsmi icazəyə qədər işlətmə.</li>
+          <li>Bayıra qayıtmaq üçün də rəsmi xəbəri gözlə.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px">Yanlış təsəvvürlər</h3>
+    <dl class="myths">
+      <dt><span>YANLIŞ</span>Nüvə stansiyası atom bombası kimi partlayır.</dt>
+      <dd>Reaktordakı yanacaq bomba üçün lazım olan şəkildə deyil. Real qəzalardakı partlayışlar buxar və hidrogen təzyiqindən yaranıb, amma bu da ağır nəticələr verir.</dd>
+      <dt><span>YANLIŞ</span>Radiasiya xəstəliyi yoluxucudur.</dt>
+      <dd>Xəstədən xəstəyə keçmir. Yalnız çirklənmiş paltar və dəri üzərindəki radioaktiv toz başqasına keçə bilər, ona görə üst paltar çıxarılır.</dd>
+      <dt><span>YANLIŞ</span>Radiasiya iyindən və ya rəngindən bilinir.</dt>
+      <dd>Bilinmir. Yalnız dozimetr və ya Geiger sayğacı göstərir.</dd>
+      <dt><span>YANLIŞ</span>Yod tabletləri hər kəsi hər şeydən qoruyur.</dt>
+      <dd>Yalnız qalxanabənzər vəzini radioaktiv yoddan qoruyur və yalnız rəsmi göstərişlə, düzgün vaxtda qəbul edilir.</dd>
+    </dl>
+
+    <footer>
+      Bu səhifə ümumi məlumat üçündür və real təcili hal üçün rəsmi göstəriş deyil. Real vəziyyətdə Fövqəladə Hallar Nazirliyinin və yerli hakimiyyətin bildirişlərinə əməl et. Beynəlxalq məlumat üçün MAQATE materiallarına baxa bilərsən.
+    </footer>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- doza şkalası (statik siyahı) ---------- */
+(function(){
+  var items = [
+    [0.1,'0,1 µSv','Bir banan (təbii kalium)','ok'],
+    [100,'0,1 mSv','Sinə rentgeni','ok'],
+    [2400,'2,4 mSv','Bir ilin orta təbii fonu','ok'],
+    [7000,'7 mSv','Sinə kompüter tomoqrafiyası','ok'],
+    [20000,'20 mSv','Nüvə işçiləri üçün illik orta hədd','warn'],
+    [1e6,'1 Sv','Qısa müddətdə: kəskin radiasiya xəstəliyinin ilk əlamətləri','crit'],
+    [4e6,'4 Sv','Müalicəsiz yarıya yaxın insan üçün ölümcül','crit'],
+    [1e7,'10 Sv','Və daha çoxu: adətən ölümcül','crit']
+  ];
+  var html = items.map(function(it){
+    var w = Math.max(3, Math.min(100, (Math.log10(it[0]) + 1) / 8 * 100));
+    return '<li><div class="dl"><b>'+it[1]+'</b><span>'+it[2]+'</span></div><div class="tr"><i class="t-'+it[3]+'" style="width:'+w.toFixed(1)+'%"></i></div></li>';
+  }).join('');
+  $('doses').innerHTML = html;
+})();
+
+/* ---------- məsafə / vaxt / qoruma hesablayıcısı ---------- */
+(function(){
+  var dist=$('dist'), tmn=$('tmn'), sh=$('sh');
+  function nf(x){
+    if (x >= 100) return Math.round(x).toString();
+    var s = x.toPrecision(2);
+    if (s.indexOf('e') > -1) s = x.toFixed(4);
+    return s.replace('.', ',');
+  }
+  function calc(){
+    var d=+dist.value, m=+tmn.value, f=+sh.value;
+    var rate = 1000 / (d*d) * f;          /* mSv/saat */
+    var dose = rate * m / 60;             /* mSv */
+    $('disto').textContent = d + ' m';
+    $('tmno').textContent = m + ' dəq';
+    $('cdose').textContent = nf(dose) + ' mSv';
+    $('crate').textContent = 'Doza gücü: ' + nf(rate) + ' mSv/saat';
+    var v, tone;
+    if (dose >= 1000){ v='Kəskin radiasiya xəstəliyi riski'; tone='crit'; }
+    else if (dose >= 100){ v='Xərçəng riski statistik artır'; tone='crit'; }
+    else if (dose >= 20){ v='İllik iş həddindən yuxarı'; tone='warn'; }
+    else if (dose >= 1){ v='Aşağı, amma lazımsız doza'; tone='ok'; }
+    else { v='Təbii fon səviyyəsinə yaxın'; tone='ok'; }
+    $('cverd').textContent = v;
+    var w = Math.max(2, Math.min(100, (Math.log10(Math.max(dose*1000, 0.1)) + 1) / 8 * 100));
+    var bar = $('cbar'); bar.style.width = w.toFixed(1) + '%'; bar.className = 't-' + tone;
+  }
+  [dist,tmn,sh].forEach(function(el){ el.addEventListener('input', calc); el.addEventListener('change', calc); });
+  calc();
+})();
+
+/* ---------- reaktor simulyatoru ---------- */
+var cv=$('cv'), ctx=cv.getContext('2d');
+var W=960, H=540, GY=440, CX=430;
+var dpr=Math.min(2, window.devicePixelRatio||1);
+cv.width=W*dpr; cv.height=H*dpr;
+ctx.setTransform(dpr,0,0,dpr,0,0);
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var sim=$('simulyator'), pw=$('pw'), coolEl=$('cool');
+var S = { T:237, power:70, cool:true, stage:'ok', exploded:false, tExp:0, time:0, scram:false, sound:true };
+
+/* sabit ulduzlar */
+var stars=[], seed=7;
+function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+for (var i=0;i<45;i++) stars.push([rnd()*W, rnd()*GY*0.7, rnd()*1.2+0.3]);
+
+var TREF = new Path2D('M-0.5,-0.866 A1,1 0 0 1 0.5,-0.866 L0.15,-0.2598 A0.3,0.3 0 0 0 -0.15,-0.2598 Z M1,0 A1,1 0 0 1 0.5,0.866 L0.15,0.2598 A0.3,0.3 0 0 0 0.3,0 Z M-0.5,0.866 A1,1 0 0 1 -1,0 L-0.3,0 A0.3,0.3 0 0 0 -0.15,0.2598 Z M0.17,0 A0.17,0.17 0 1 1 -0.17,0 A0.17,0.17 0 1 1 0.17,0 Z');
+
+/* ---------- səs ---------- */
+var AC=null, noiseBuf=null;
+function ensureAudio(){
+  try{
+    if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }
+    if(AC && AC.state==='suspended') AC.resume();
+  }catch(e){}
+}
+function canSound(){ return S.sound && AC && AC.state==='running'; }
+function getNoise(){
+  if(!noiseBuf){
+    var n=Math.floor(AC.sampleRate*2); noiseBuf=AC.createBuffer(1,n,AC.sampleRate);
+    var d=noiseBuf.getChannelData(0); for(var i=0;i<n;i++) d[i]=Math.random()*2-1;
+  }
+  return noiseBuf;
+}
+function beep(freq,dur,type,vol){
+  if(!canSound()) return;
+  var o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime;
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.01);
+  g.gain.setValueAtTime(vol,t+Math.max(0.02,dur-0.03));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function click(){
+  if(!canSound()) return;
+  var t=AC.currentTime, src=AC.createBufferSource(), hp=AC.createBiquadFilter(), g=AC.createGain();
+  src.buffer=getNoise(); hp.type='highpass'; hp.frequency.value=1800;
+  g.gain.setValueAtTime(0.12,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.015);
+  src.connect(hp); hp.connect(g); g.connect(AC.destination);
+  src.start(t, Math.random()*1.5, 0.02);
+}
+function boom(){
+  if(!canSound()) return;
+  var t=AC.currentTime, src=AC.createBufferSource(), lp=AC.createBiquadFilter(), g=AC.createGain();
+  src.buffer=getNoise(); lp.type='lowpass';
+  lp.frequency.setValueAtTime(1800,t); lp.frequency.exponentialRampToValueAtTime(70,t+1.6);
+  g.gain.setValueAtTime(0.6,t); g.gain.exponentialRampToValueAtTime(0.001,t+1.9);
+  src.connect(lp); lp.connect(g); g.connect(AC.destination); src.start(t); src.stop(t+2);
+  var o=AC.createOscillator(), g2=AC.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(90,t); o.frequency.exponentialRampToValueAtTime(30,t+1.2);
+  g2.gain.setValueAtTime(0.7,t); g2.gain.exponentialRampToValueAtTime(0.001,t+1.3);
+  o.connect(g2); g2.connect(AC.destination); o.start(t); o.stop(t+1.4);
+}
+
+/* ---------- həyəcan və SOS ---------- */
+var lamp=$('lamp'), sosbar=$('sosbar'), warnTimer=null, sosTimer=null, sosRun=false;
+function setLamp(on){ lamp.classList.toggle('on',on); sosbar.classList.toggle('on',on); }
+function startWarn(){
+  if(warnTimer) return;
+  beep(880,0.2,'square',0.07);
+  warnTimer=setInterval(function(){ beep(880,0.2,'square',0.07); },900);
+}
+function stopWarn(){ if(warnTimer){ clearInterval(warnTimer); warnTimer=null; } }
+function sosSequence(){
+  var U=200, seq=[], letters=[['d','d','d'],['h','h','h'],['d','d','d']];
+  letters.forEach(function(L,li){
+    L.forEach(function(s,i){
+      seq.push([1, s==='d'?U:3*U]);
+      if(i<2) seq.push([0,U]);
+    });
+    if(li<2) seq.push([0,3*U]);
+  });
+  seq.push([0,7*U]);
+  return seq;
+}
+function runSOS(){
+  stopSOS(); sosRun=true;
+  var seq=sosSequence(), i=0;
+  (function next(){
+    if(!sosRun) return;
+    var step=seq[i];
+    setLamp(!!step[0]);
+    if(step[0]) beep(760, step[1]/1000, 'sawtooth', 0.11);
+    i=(i+1)%seq.length;
+    sosTimer=setTimeout(next, step[1]);
+  })();
+}
+function stopSOS(){ sosRun=false; if(sosTimer){ clearTimeout(sosTimer); sosTimer=null; } setLamp(false); }
+
+/* ---------- fizika ---------- */
+function coolK(T){
+  if(!S.cool) return 0.02;
+  var f=1; if(T>500) f=Math.max(0.25, 1-(T-500)/600);   /* buxar təbəqəsi soyutmanı pisləşdirir */
+  return 0.6*f;
+}
+function step(dt){
+  var heat=(S.power+7)*1.65;                              /* +7: qalıq istilik */
+  var n=Math.max(1,Math.ceil(dt/0.02)), h=dt/n;
+  for(var i=0;i<n;i++){ S.T += (heat - coolK(S.T)*(S.T-25))*h; }
+  if(S.T<25) S.T=25;
+}
+function stageOf(T){ if(S.exploded) return 'boom'; if(T>=700) return 'danger'; if(T>=400) return 'warn'; return 'ok'; }
+var STAGE_NAME={ok:'NORMAL',warn:'XƏBƏRDARLIQ',danger:'TƏHLÜKƏ',boom:'PARTLAYIŞ'};
+
+function message(){
+  if(S.exploded) return 'Partlayış baş verdi. Reaktor binası dağıldı, radioaktiv maddələr xaricə yayılır. SOS siqnalı verilir, aşağıdakı addımlara bax.';
+  if(S.stage==='danger') return S.cool
+    ? 'Soyutma gücü çatmır: bu temperaturda su buxar təbəqəsi yaradır və istiliyi pis aparır. Gücü dərhal azaldın.'
+    : 'Soyutma yoxdur, nüvə sürətlə qızır və hidrogen əmələ gəlir. Partlayışa az qalıb.';
+  if(S.stage==='warn') return S.cool
+    ? 'Güc nominaldan yüksəkdir, temperatur artır. Gücü azaldın.'
+    : (S.power<8 ? 'Reaktor dayandırılıb, amma qalıq istilik soyutma olmadan yığılır.' : 'Soyutma söndürülüb, temperatur durmadan artır. Soyutmanı bərpa edin.');
+  if(!S.cool) return 'Soyutma söndürülüb. İndi normal görünsə də qalıq istilik yığılır.';
+  return S.power>110 ? 'Güc nominaldan yüksəkdir, lakin soyutma hələ də qarşısını alır.' : 'Normal rejim. Soyutma istiliyi aparır, reaktor sabit işləyir.';
+}
+var lastMsg='';
+function updateStatus(){
+  var m = STAGE_NAME[S.stage]+'|'+message();
+  if(m===lastMsg) return; lastMsg=m;
+  $('status').innerHTML='<strong>'+STAGE_NAME[S.stage]+'</strong>'+message();
+}
+
+function setStage(ns){
+  if(ns===S.stage) return;
+  S.stage=ns; sim.setAttribute('data-stage',ns);
+  $('pill').textContent=STAGE_NAME[ns];
+  if(ns==='danger') startWarn(); else stopWarn();
+  updateStatus();
+}
+
+/* ---------- hissəciklər ---------- */
+var P=[], acc={tower:0,vent:0,fire:0,smoke:0,rad:0}, clickAcc=0;
+function add(p){ if(P.length<650) P.push(p); }
+function spawn(dt){
+  function rate(key,r,fn){ acc[key]+=r*dt; while(acc[key]>=1){ acc[key]-=1; fn(); } }
+  if(S.cool && S.power>3 && !S.exploded){
+    rate('tower', Math.min(8,S.power/100*5), function(){
+      add({t:'steam',x:720+(Math.random()-.5)*30,y:290,vx:(Math.random()-.5)*10+6,vy:-(28+Math.random()*18),r:9+Math.random()*6,life:3.2,max:3.2});
+    });
+  }
+  if(!S.exploded && (S.stage==='warn'||S.stage==='danger')){
+    rate('vent', S.stage==='danger'?14:3, function(){
+      add({t:'steam',x:CX+(Math.random()-.5)*40,y:228,vx:(Math.random()-.5)*20+8,vy:-(40+Math.random()*30),r:8+Math.random()*8,life:2.4,max:2.4});
+    });
+  }
+  if(S.exploded){
+    rate('fire', 40, function(){
+      add({t:'fire',x:340+Math.random()*180,y:300+Math.random()*10,vx:(Math.random()-.5)*30,vy:-(50+Math.random()*70),r:6+Math.random()*10,life:0.9,max:0.9});
+    });
+    rate('smoke', 14, function(){
+      add({t:'smoke',x:340+Math.random()*180,y:292,vx:(Math.random()-.5)*20+14,vy:-(36+Math.random()*36),r:16+Math.random()*14,life:5,max:5});
+    });
+    rate('rad', 16, function(){
+      add({t:'rad',x:360+Math.random()*140,y:290+Math.random()*10,vx:18+Math.random()*30,vy:-(30+Math.random()*60),r:7+Math.random()*7,life:9,max:9});
+    });
+  }
+}
+function updateParticles(dt){
+  for(var i=P.length-1;i>=0;i--){
+    var p=P[i]; p.life-=dt;
+    if(p.life<=0 || (p.t==='debris' && p.y>GY+4)){ P.splice(i,1); continue; }
+    p.x+=p.vx*dt; p.y+=p.vy*dt;
+    if(p.t==='debris'){ p.vy+=420*dt; p.rot+=p.vr*dt; }
+    else if(p.t==='rad'){ p.r+=9*dt; p.vx+=5*dt; }
+    else if(p.t==='smoke'){ p.r+=16*dt; p.vx+=4*dt; }
+    else if(p.t==='steam'){ p.r+=10*dt; p.vx+=2*dt; }
+    else if(p.t==='fire'){ p.r*=Math.pow(0.6,dt); p.vy-=20*dt; }
+  }
+}
+
+/* ---------- çəkmə ---------- */
+var CS=[[25,[70,110,140]],[300,[205,130,50]],[700,[255,95,45]],[1200,[255,238,190]]];
+function coreCol(T){
+  var a=CS[0], b=CS[CS.length-1];
+  for(var i=0;i<CS.length-1;i++){ if(T<=CS[i+1][0]){ a=CS[i]; b=CS[i+1]; break; } }
+  var k=Math.max(0,Math.min(1,(T-a[0])/(b[0]-a[0])));
+  return a[1].map(function(v,j){ return (v+(b[1][j]-v)*k)|0; });
+}
+function waterLevel(){
+  if(S.exploded) return 0.15;
+  var T=S.T;
+  if(S.cool) return 1-0.15*Math.max(0,Math.min(1,(T-500)/500));
+  return 1-Math.max(0,Math.min(0.8,(T-350)/850));
+}
+function label(txt,x,y){ ctx.fillText(txt,x,y); }
+
+function draw(){
+  var T=S.T;
+  ctx.clearRect(0,0,W,H);
+  var g=ctx.createLinearGradient(0,0,0,GY);
+  g.addColorStop(0,'#081017'); g.addColorStop(1,'#1c2e3a');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,GY);
+  ctx.fillStyle='rgba(220,235,245,.7)';
+  for(var s=0;s<stars.length;s++){ ctx.fillRect(stars[s][0],stars[s][1],stars[s][2],stars[s][2]); }
+  ctx.fillStyle='#10171b'; ctx.fillRect(0,GY,W,H-GY);
+  ctx.fillStyle='#1d2a31'; ctx.fillRect(0,GY,W,2);
+
+  ctx.save();
+  if(!reduce){
+    var amp=0;
+    if(S.stage==='danger') amp=1.2;
+    if(S.exploded && S.time-S.tExp<0.7) amp=4;
+    if(amp) ctx.translate((Math.random()-.5)*2*amp,(Math.random()-.5)*2*amp);
+  }
+
+  /* xəbərdarlıq nişanı */
+  ctx.fillStyle='#39444b'; ctx.fillRect(108,372,5,GY-372);
+  ctx.fillStyle='#f2b400'; ctx.beginPath(); ctx.arc(110,350,28,0,6.2832); ctx.fill();
+  ctx.strokeStyle='#111'; ctx.lineWidth=2; ctx.stroke();
+  ctx.save(); ctx.translate(110,350); ctx.scale(21,21); ctx.fillStyle='#111'; ctx.fill(TREF); ctx.restore();
+
+  /* soyutma qülləsi */
+  ctx.fillStyle='#27333c'; ctx.beginPath();
+  ctx.moveTo(655,GY); ctx.quadraticCurveTo(704,360,688,290); ctx.lineTo(752,290);
+  ctx.quadraticCurveTo(736,360,785,GY); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#3a4a56'; ctx.lineWidth=2; ctx.stroke();
+
+  /* bina gövdəsi */
+  ctx.fillStyle='#26333c'; ctx.fillRect(330,300,200,GY-300);
+  if(!S.exploded){
+    ctx.fillStyle='#2b3943'; ctx.beginPath(); ctx.ellipse(CX,300,100,75,0,Math.PI,0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#3d505d'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(CX,300,100,75,0,Math.PI,0); ctx.stroke();
+  } else {
+    ctx.fillStyle='#26333c'; ctx.beginPath(); ctx.moveTo(330,300);
+    var zz=[0,-16,-4,-26,-8,-20,-2,-28,-10,-14,-3,-22,0];
+    for(var z=0;z<zz.length;z++){ ctx.lineTo(330+z*(200/(zz.length-1)),300+zz[z]); }
+    ctx.lineTo(530,330); ctx.lineTo(330,330); ctx.closePath(); ctx.fill();
+    var eg=ctx.createRadialGradient(CX,310,4,CX,310,120);
+    eg.addColorStop(0,'rgba(255,150,40,.8)'); eg.addColorStop(1,'rgba(255,80,20,0)');
+    ctx.fillStyle=eg; ctx.fillRect(330,230,200,100);
+  }
+
+  /* kəsik pəncərə: reaktor qabı */
+  ctx.fillStyle='#0a0f13'; ctx.fillRect(365,335,130,95);
+  var rc=coreCol(T), glow=Math.max(0,Math.min(1,(T-250)/950));
+  if(glow>0){
+    var wg=ctx.createRadialGradient(CX,385,5,CX,385,75);
+    wg.addColorStop(0,'rgba('+rc[0]+','+rc[1]+','+rc[2]+','+(0.35*glow)+')'); wg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=wg; ctx.fillRect(365,335,130,95);
+  }
+  ctx.fillStyle='#1b252c'; ctx.fillRect(405,342,50,82);
+  var L=waterLevel(), wTop=424-82*L;
+  ctx.fillStyle='rgba(60,140,200,.75)'; ctx.fillRect(405,wTop,50,424-wTop);
+  ctx.shadowColor='rgba('+rc[0]+','+rc[1]+','+rc[2]+',.9)'; ctx.shadowBlur=glow*26;
+  ctx.fillStyle='rgb('+rc[0]+','+rc[1]+','+rc[2]+')';
+  for(var r=0;r<5;r++){ ctx.fillRect(410+r*9,354,5,58); }
+  ctx.shadowBlur=0;
+  ctx.strokeStyle='#4a5b68'; ctx.lineWidth=3; ctx.strokeRect(405,342,50,82);
+
+  /* boru */
+  ctx.lineWidth=9; ctx.strokeStyle='#202b32'; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(455,412); ctx.lineTo(700,412); ctx.stroke();
+  if(S.cool){
+    ctx.lineWidth=5; ctx.strokeStyle='#4aa3dc'; ctx.setLineDash([10,10]); ctx.lineDashOffset=-S.time*(20+S.power*0.3);
+    ctx.beginPath(); ctx.moveTo(455,412); ctx.lineTo(700,412); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* hissəciklər */
+  for(var q=0;q<P.length;q++){
+    var p=P[q], a=Math.max(0,p.life/p.max);
+    if(p.t==='debris'){
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.col; ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r); ctx.restore();
+      continue;
+    }
+    var col;
+    if(p.t==='steam') col='rgba(225,234,238,'+(0.3*a)+')';
+    else if(p.t==='smoke') col='rgba(64,68,72,'+(0.55*a)+')';
+    else if(p.t==='fire') col='rgba(255,'+((120+80*a)|0)+',40,'+(0.8*a)+')';
+    else col='rgba(198,232,62,'+(0.2*a+0.04)+')';
+    ctx.fillStyle=col; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.3); ctx.fill();
+  }
+
+  /* od topu */
+  if(S.exploded){
+    var t=S.time-S.tExp;
+    if(t<1.8){
+      var k=t/1.8, rr=30+190*(1-Math.pow(1-k,2)), al=1-k;
+      var gr=ctx.createRadialGradient(CX,290,0,CX,290,rr);
+      gr.addColorStop(0,'rgba(255,255,230,'+al+')');
+      gr.addColorStop(.35,'rgba(255,190,60,'+(al*.9)+')');
+      gr.addColorStop(.7,'rgba(230,70,20,'+(al*.6)+')');
+      gr.addColorStop(1,'rgba(120,20,0,0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(CX,290,rr,0,6.3); ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  /* etiketlər */
+  ctx.font='12px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+  ctx.fillStyle='rgba(215,228,220,.7)';
+  label('Radiasiya xəbərdarlığı',110,GY+24);
+  label('Reaktor binası',CX,GY+24);
+  label('Soyutma qülləsi',720,GY+24);
+  ctx.font='11px "IBM Plex Mono", monospace';
+  label('kor',CX,352-18+4);
+
+  /* təhlükə kənarı */
+  if(S.stage==='danger'){
+    var pa=0.14+0.1*Math.sin(S.time*6.283);
+    var vg=ctx.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.85);
+    vg.addColorStop(0,'rgba(255,40,20,0)'); vg.addColorStop(1,'rgba(255,40,20,'+pa+')');
+    ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+  }
+}
+
+/* ---------- radiasiya fonu ---------- */
+function doseRate(){
+  if(S.exploded){
+    var k=Math.min(1,(S.time-S.tExp)/3);
+    return 0.12*Math.pow(5e6/0.12,k);
+  }
+  return 0.12*(1+Math.max(0,S.T-300)/60);
+}
+function fmtDose(d){
+  if(d<1000) return [d<10?d.toFixed(2).replace('.',','):Math.round(d).toString(),'µSv/saat'];
+  if(d<1e6){ var m=d/1000; return [(m<10?m.toFixed(2):Math.round(m).toString()).replace('.',','),'mSv/saat']; }
+  return [(d/1e6).toFixed(1).replace('.',','),'Sv/saat'];
+}
+function geigerRate(d){ return Math.max(1,Math.min(40,2+6*Math.log10(d/0.1))); }
+
+/* ---------- ekran ---------- */
+var cache={};
+function setTxt(id,txt){ if(cache[id]!==txt){ cache[id]=txt; $(id).textContent=txt; } }
+function readouts(){
+  setTxt('tv', S.exploded ? '1200+' : String(Math.round(S.T)));
+  $('tm').style.left = (Math.min(S.T,1400)/1400*100).toFixed(1)+'%';
+  setTxt('pv', String(Math.round(S.power)));
+  var d=doseRate(), f=fmtDose(d);
+  setTxt('dn',f[0]); setTxt('du',f[1]);
+  var tone = d<100?'tone-ok':(d<1e5?'tone-warn':'tone-crit');
+  var dv=$('dv'); if(dv.className!==tone) dv.className=tone;
+}
+function syncPower(){
+  S.power=+pw.value;
+  $('pwo').textContent=Math.round(S.power)+'%';
+  updateStatus();
+}
+
+/* ---------- partlayış və sıfırlama ---------- */
+var emergTimer=null;
+function explode(){
+  S.exploded=true; S.tExp=S.time; S.T=Math.max(S.T,1200);
+  for(var i=0;i<80;i++){
+    var a=-Math.PI*(0.06+0.88*Math.random()), sp=140+Math.random()*340, rr=Math.random();
+    add({t:'debris',x:CX+(Math.random()-.5)*160,y:300+Math.random()*10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:2+Math.random()*5,rot:0,vr:(Math.random()-.5)*14,life:4,max:4,col:rr<.45?'#3d4a53':(rr<.8?'#ff9a3c':'#222a30')});
+  }
+  for(var j=0;j<28;j++){
+    add({t:'smoke',x:CX+(Math.random()-.5)*160,y:290,vx:(Math.random()-.5)*60+10,vy:-(30+Math.random()*80),r:18+Math.random()*16,life:5,max:5});
+  }
+  boom();
+  var fl=$('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+  if(!reduce){ var sc=$('scope'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
+  setStage('boom');
+  pw.disabled=true; coolEl.disabled=true;
+  ['bMax','bCool','bScram'].forEach(function(id){ $(id).disabled=true; });
+  sosbar.hidden=false;
+  runSOS();
+  emergTimer=setTimeout(function(){ $('emerg').hidden=false; },1200);
+}
+function reset(){
+  stopSOS(); stopWarn();
+  if(emergTimer){ clearTimeout(emergTimer); emergTimer=null; }
+  P.length=0; S.exploded=false; S.scram=false; S.T=237; S.cool=true; S.stage='ok';
+  pw.value=70; coolEl.checked=true; pw.disabled=false; coolEl.disabled=false;
+  ['bMax','bCool','bScram'].forEach(function(id){ $(id).disabled=false; });
+  $('coolstate').textContent='işləyir';
+  $('emerg').hidden=true; sosbar.hidden=true;
+  sim.setAttribute('data-stage','ok'); $('pill').textContent=STAGE_NAME.ok;
+  lastMsg=''; syncPower(); updateStatus();
+}
+
+/* ---------- idarəetmə ---------- */
+function setCool(on){ S.cool=on; $('coolstate').textContent=on?'işləyir':'söndürülüb'; updateStatus(); }
+pw.addEventListener('input',function(){ ensureAudio(); S.scram=false; syncPower(); });
+coolEl.addEventListener('change',function(){ ensureAudio(); setCool(coolEl.checked); });
+$('bMax').addEventListener('click',function(){ ensureAudio(); S.scram=false; pw.value=200; syncPower(); });
+$('bCool').addEventListener('click',function(){ ensureAudio(); coolEl.checked=false; setCool(false); });
+$('bScram').addEventListener('click',function(){ ensureAudio(); S.scram=true; });
+$('bReset').addEventListener('click',function(){ ensureAudio(); reset(); });
+$('bSnd').addEventListener('click',function(){
+  S.sound=!S.sound; this.textContent='Səs: '+(S.sound?'açıq':'bağlı'); this.setAttribute('aria-pressed',String(S.sound));
+  if(S.sound) ensureAudio();
+});
+document.addEventListener('pointerdown',function(){ if(!AC||AC.state==='suspended') ensureAudio(); },{passive:true});
+
+/* ---------- əsas dövr ---------- */
+var last=performance.now(), rdAcc=0;
+function frame(now){
+  var dt=Math.min(0.05,(now-last)/1000); last=now; S.time+=dt;
+  if(S.scram){
+    var v=+pw.value, nv=Math.max(0,v-120*dt); pw.value=nv;
+    if(nv<=0) S.scram=false; syncPower();
+  }
+  if(!S.exploded){
+    step(dt);
+    setStage(stageOf(S.T));
+    if(S.T>=1200) explode();
+  }
+  spawn(dt); updateParticles(dt);
+  if(S.sound){
+    clickAcc+=geigerRate(doseRate())*dt*(0.5+Math.random());
+    var guard=0; while(clickAcc>=1 && guard<3){ clickAcc-=1; guard++; click(); }
+    if(clickAcc>3) clickAcc=0;
+  }
+  rdAcc+=dt; if(rdAcc>=0.08){ rdAcc=0; readouts(); }
+  draw();
+  requestAnimationFrame(frame);
+}
+syncPower(); readouts(); updateStatus();
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
